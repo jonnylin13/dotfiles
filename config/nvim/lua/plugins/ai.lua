@@ -101,8 +101,21 @@ return {
     cmd = "Antigravity",
     keys = {
       { "<leader>aa/", "<cmd>Antigravity toggle<cr>", desc = "Toggle Antigravity CLI" },
+      { "<leader>aaf", "<cmd>Antigravity focus<cr>", desc = "Focus Antigravity" },
+      { "<leader>aab", "<cmd>Antigravity add_file<cr>", desc = "Add current buffer" },
+      { "<leader>aaB", "<cmd>Antigravity buffer<cr>", desc = "Send buffer contents" },
       { "<leader>aaa", "<cmd>Antigravity ask<cr>", desc = "Ask Antigravity", mode = { "n", "v" } },
-      { "<leader>aaf", "<cmd>Antigravity add_file<cr>", desc = "Add File" },
+      { "<leader>aas", "<cmd>Antigravity send<cr>", mode = "v", desc = "Send to Antigravity" },
+      {
+        "<leader>aas",
+        "<cmd>Antigravity tree_add<cr>",
+        desc = "Add file",
+        ft = { "NvimTree", "neo-tree", "oil", "minifiles", "snacks_picker_list" },
+      },
+      { "<leader>aar", "<cmd>Antigravity resume<cr>", desc = "Resume Antigravity" },
+      { "<leader>aaC", "<cmd>Antigravity continue<cr>", desc = "Continue Antigravity" },
+      { "<leader>aad", "<cmd>Antigravity diagnostics<cr>", desc = "Send diagnostics" },
+      { "<leader>aac", "<cmd>Antigravity command<cr>", desc = "Slash commands" },
     },
     dependencies = {
       "folke/snacks.nvim",

@@ -36,6 +36,30 @@ local commands = {
       require("antigravity_cli.api").toggle_terminal()
     end,
   },
+  focus = {
+    doc = "Focus Antigravity CLI terminal (hides if already focused)",
+    impl = function()
+      require("antigravity_cli.api").focus_terminal()
+    end,
+  },
+  close = {
+    doc = "Close Antigravity CLI terminal",
+    impl = function()
+      require("antigravity_cli.api").close_terminal()
+    end,
+  },
+  resume = {
+    doc = "Resume a previous Antigravity conversation",
+    impl = function(input)
+      require("antigravity_cli.api").resume_session(input)
+    end,
+  },
+  continue = {
+    doc = "Continue the most recent Antigravity conversation",
+    impl = function()
+      require("antigravity_cli.api").continue_session()
+    end,
+  },
   ask = {
     doc = "Ask a question",
     impl = function(input, cmd_opts)
@@ -43,9 +67,21 @@ local commands = {
     end,
   },
   add_file = {
-    doc = "Add current file to Antigravity CLI session",
+    doc = "Add current file to Antigravity CLI prompt without submitting",
+    impl = function(input, cmd_opts)
+      require("antigravity_cli.api").add_current_file(nil, cmd_opts, input)
+    end,
+  },
+  send = {
+    doc = "Add visual selection to Antigravity CLI prompt without submitting",
+    impl = function(_, cmd_opts)
+      require("antigravity_cli.api").send_selection(nil, cmd_opts)
+    end,
+  },
+  tree_add = {
+    doc = "Add selected file(s) from file tree without submitting",
     impl = function()
-      require("antigravity_cli.api").add_current_file()
+      require("antigravity_cli.api").add_tree_files()
     end,
   },
   diagnostics = {
@@ -55,7 +91,7 @@ local commands = {
     end,
   },
   buffer = {
-    doc = "Send current buffer with optional prompt",
+    doc = "Send current buffer contents with optional prompt",
     impl = function()
       require("antigravity_cli.api").send_buffer_with_prompt()
     end,
@@ -71,12 +107,16 @@ local commands = {
 function M.menu()
   local items = {}
   local longest_cmd = 0
+  local original_win = vim.api.nvim_get_current_win()
   local original_buf = vim.api.nvim_get_current_buf()
 
   local wrapped_commands = {}
   for name, cmd in pairs(commands) do
     local new_cmd = vim.deepcopy(cmd)
     new_cmd.impl = function()
+      if vim.api.nvim_win_is_valid(original_win) then
+        vim.api.nvim_set_current_win(original_win)
+      end
       if vim.api.nvim_buf_is_valid(original_buf) then
         vim.api.nvim_set_current_buf(original_buf)
       end
@@ -144,6 +184,9 @@ local function register_command()
     range = true,
     complete = function(arg_lead, line)
       local parts = vim.split(line:gsub("%s+", " "), " ")
+      if #parts == 3 and parts[2] == "add_file" then
+        return vim.fn.getcompletion(arg_lead, "file")
+      end
       if #parts > 2 then
         return {}
       end

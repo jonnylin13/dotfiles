@@ -145,7 +145,7 @@ Options:
 - **Engine:** Built on [LazyVim](https://lazyvim.org) with `lazy.nvim`.
 - **Symlink Target:** `~/.config/nvim` $ightarrow$ `~/dev/dotfiles/config/nvim`
 - **AI Integrations (`lua/plugins/ai.lua`):**
-  - **Antigravity CLI (`<leader>aa/`):** Local `snacks.nvim`-backed integration (`lua/antigravity_cli/`) with feature parity to Gemini CLI (toggle right-side terminal, ask with normal/visual selection, `@filepath` file attachment, diagnostics/buffer/slash-command picker, `:checkhealth antigravity_cli`, auto-opening terminal on send, and shared dynamic shell environment extraction).
+  - **Antigravity CLI (`<leader>aa/`):** Local `snacks.nvim`-backed integration (`lua/antigravity_cli/`) with feature parity to Claude Code and Gemini CLI: toggle (`<leader>aa/`), smart focus (`<leader>aaf`), non-submitting `@filepath` current buffer/selection/tree attachment with auto-focus (`<leader>aab`, `<leader>aas`), resume/continue (`<leader>aar`, `<leader>aaC`), ask (`<leader>aaa`), buffer/diagnostics/slash-command picker (`<leader>aaB`, `<leader>aad`, `<leader>aac`), `:checkhealth antigravity_cli`, and shared dynamic shell environment extraction.
   - **Gemini CLI (`<leader>ag/`):** Configured with dynamic environment extraction via `zsh -i -c "env -0"`. All 70+ variables from your interactive shell (like `GOOGLE_CLOUD_PROJECT`, custom `PATH`, and proxy credentials) are forwarded seamlessly to the Gemini terminal panel without slowing down Neovim startup.
   - **Claude Code (`<leader>acc`):** Dedicated keybindings for toggle, focus, resume, and diff acceptance/rejection.
 - **Keybindings:** Customized in `lua/config/keymaps.lua` and `lua/plugins/ai.lua`.
