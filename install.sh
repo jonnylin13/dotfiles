@@ -5,7 +5,7 @@ set -euo pipefail
 # Dotfiles One-Stop Installer
 # ==============================================================================
 
-DOTFILES_DIR="${HOME}/dev/dotfiles"
+DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TIMESTAMP=''
 BACKUP_DIR=""
 
@@ -158,14 +158,24 @@ log_info "Linking configuration directories and files..."
 # Neovim
 backup_and_link "${DOTFILES_DIR}/config/nvim" "${HOME}/.config/nvim"
 
-# Kitty
-backup_and_link "${DOTFILES_DIR}/config/kitty" "${HOME}/.config/kitty"
+# Kitty (skip on WSL)
+if ! grep -qi microsoft /proc/version 2>/dev/null; then
+  backup_and_link "${DOTFILES_DIR}/config/kitty" "${HOME}/.config/kitty"
+fi
 
 # VS Code
-VSCODE_USER_DIR="${HOME}/Library/Application Support/Code/User"
+if [ "$(uname)" = "Darwin" ]; then
+  VSCODE_USER_DIR="${HOME}/Library/Application Support/Code/User"
+elif grep -qi microsoft /proc/version 2>/dev/null; then
+  # WSL: resolve Windows %APPDATA% via wslpath
+  WIN_APPDATA="$(wslpath "$(cmd.exe /c "echo %APPDATA%" 2>/dev/null | tr -d '\r')")"
+  VSCODE_USER_DIR="${WIN_APPDATA}/Code/User"
+else
+  VSCODE_USER_DIR="${HOME}/.config/Code/User"
+fi
+
 backup_and_link "${DOTFILES_DIR}/config/vscode/settings.json" "${VSCODE_USER_DIR}/settings.json"
 backup_and_link "${DOTFILES_DIR}/config/vscode/keybindings.json" "${VSCODE_USER_DIR}/keybindings.json"
-
 # Shell
 backup_and_link "${DOTFILES_DIR}/config/zsh/.zshrc" "${HOME}/.zshrc"
 backup_and_link "${DOTFILES_DIR}/config/zsh/.zshenv" "${HOME}/.zshenv"

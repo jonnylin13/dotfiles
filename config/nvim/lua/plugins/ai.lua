@@ -1,3 +1,33 @@
+local cached_shell_env = nil
+local shell_env_loaded = false
+
+local function get_shell_env()
+  if shell_env_loaded then
+    return cached_shell_env
+  end
+  shell_env_loaded = true
+
+  if vim.fn.executable("zsh") == 1 then
+    local env = {}
+    local handle = io.popen("zsh -i -c 'env -0' 2>/dev/null")
+    if handle then
+      local content = handle:read("*a")
+      handle:close()
+      for item in content:gmatch("([^%z]+)") do
+        local k, v = item:match("^([^=]+)=(.*)$")
+        if k and v then
+          env[k] = v
+        end
+      end
+    end
+    if next(env) ~= nil then
+      cached_shell_env = env
+    end
+  end
+
+  return cached_shell_env
+end
+
 return {
   -- Which-key group labels
   {
@@ -5,6 +35,7 @@ return {
     opts = {
       spec = {
         { "<leader>a", group = "ai", mode = { "n", "v" } },
+        { "<leader>aa", group = "antigravity", mode = { "n", "v" } },
         { "<leader>ac", group = "claude", mode = { "n", "v" } },
         { "<leader>ag", group = "gemini", mode = { "n", "v" } },
       },
@@ -56,22 +87,33 @@ return {
       "folke/snacks.nvim",
     },
     opts = function()
-      local env = {}
-      local handle = io.popen("zsh -i -c 'env -0' 2>/dev/null")
-      if handle then
-        local content = handle:read("*a")
-        handle:close()
-        for item in content:gmatch("([^%z]+)") do
-          local k, v = item:match("^([^=]+)=(.*)$")
-          if k and v then
-            env[k] = v
-          end
-        end
-      end
       return {
-        env = env,
+        env = get_shell_env(),
       }
     end,
     config = true,
+  },
+
+  -- Antigravity CLI
+  {
+    "antigravity-cli",
+    virtual = true,
+    cmd = "Antigravity",
+    keys = {
+      { "<leader>aa/", "<cmd>Antigravity toggle<cr>", desc = "Toggle Antigravity CLI" },
+      { "<leader>aaa", "<cmd>Antigravity ask<cr>", desc = "Ask Antigravity", mode = { "n", "v" } },
+      { "<leader>aaf", "<cmd>Antigravity add_file<cr>", desc = "Add File" },
+    },
+    dependencies = {
+      "folke/snacks.nvim",
+    },
+    opts = function()
+      return {
+        env = get_shell_env(),
+      }
+    end,
+    config = function(_, opts)
+      require("antigravity_cli").setup(opts)
+    end,
   },
 }
